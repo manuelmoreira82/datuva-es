@@ -64,7 +64,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .portada .nav .in{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .portada .nav .in>*{pointer-events:auto}
 .portada .nav::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;
-  background:linear-gradient(180deg,rgba(11,10,20,.82),rgba(11,10,20,0));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  background:rgba(11,10,20,.88);border-bottom:1px solid var(--linea);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .portada.nav-solida .nav::before{opacity:1}
 .portada .logo{display:inline-flex;align-items:center;text-decoration:none}
 .portada .logo img{height:34px;width:auto;display:block}
@@ -124,7 +124,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .portada .etapas li span{font-variant-numeric:tabular-nums;opacity:.7}
 .portada .etapas li.on{opacity:1;color:var(--oro)}
 .portada .etapas li.on::after{content:"";width:22px;height:1px;background:currentColor}
-.portada .barra{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:40px;margin-right:clamp(0px,2.6vw,40px);text-align:right}
+.portada .barra{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:100px;margin-right:clamp(0px,2.6vw,40px);text-align:right}
 .portada .barra i{display:block;height:1px;background:var(--crema);margin:8px 0 0 auto;position:relative}
 .portada .barra i::before,.portada .barra i::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:var(--crema)}
 .portada .barra i::before{left:0}
@@ -135,6 +135,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .portada .aum{display:none}
 .portada .esc-num{bottom:126px}}
 .portada #traza{position:relative;padding-block:120px}
+/* el fondo animado queda detrás del móvil; bajo el texto, casi negro para que se lea */
+.portada #traza{background:linear-gradient(90deg,rgba(11,10,20,.94) 0,rgba(11,10,20,.86) 48%,rgba(11,10,20,.35))}
 .portada.lite #traza{background:var(--negro)}
 .portada #traza .rejilla{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,96px);align-items:center}
 .portada #traza h2{font:400 clamp(40px,5.4vw,84px)/.95 var(--display);letter-spacing:-.03em;margin:16px 0 22px;text-wrap:balance}
@@ -191,14 +193,12 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .portada #cifras{position:relative;background:var(--negro);padding-block:120px 110px;border-top:1px solid var(--linea)}
 .portada #cifras h2{font:400 clamp(34px,4.2vw,64px)/1 var(--display);letter-spacing:-.025em;margin:14px 0 56px;max-width:20ch;text-wrap:balance}
 .portada .cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--linea)}
-.portada .cifra{padding:28px 22px 6px 0;border-right:1px solid var(--linea);min-width:0}
+.portada .cifra{padding:28px 22px 28px 0;border-right:1px solid var(--linea);min-width:0}
 .portada .cifra+.cifra{padding-left:22px}
 .portada .cifra:last-child{border-right:0}
 .portada .cifra .n{font:400 clamp(56px,6.4vw,104px)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.12em}
 .portada .cifra .n small{font-size:.32em;font-style:italic;color:var(--oro);letter-spacing:0}
 .portada .cifra p{margin:16px 0 0;color:var(--gris);font-size:14.5px;max-width:26ch}
-.portada .cifra svg{display:block;width:100%;height:44px;margin-top:22px}
-.portada .cifra svg path{fill:none;stroke:var(--oro);stroke-width:1.2}
 @media (max-width:860px){.portada .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
 .portada .cifra:nth-child(2){border-right:0}
 .portada .cifra:nth-child(3){padding-left:0}
@@ -323,8 +323,25 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 /* overflow-x:clip y no hidden: hidden convierte .portada en contenedor de scroll
    y rompe los position:sticky del mapa y de la botella. */
 @media (max-width:860px){.portada #t1{top:max(15svh,150px)}}
-/* en móvil los pasos caen encima de la botella: un velo para que se lean */
-@media (max-width:860px){.portada .pasos{right:16px;padding:18px 0 0;background:linear-gradient(180deg,rgba(11,10,20,0),rgba(11,10,20,.82) 18%)}}
+/* ---------- móvil: cada cosa en su sitio ---------- */
+.portada .hero-demo{display:none}
+@media (max-width:860px){
+/* hero: racimo arriba, explicación y botón de demo abajo, sin nada encima */
+.portada .hud.tl,.portada .hud.bl{display:none}
+.portada #t1{top:max(13svh,104px)}
+.portada #t2{bottom:max(31svh,212px)}
+.portada .hero-p{bottom:104px;max-width:34ch}
+.portada .hero-demo{display:inline-flex;position:absolute;z-index:2;left:26px;right:26px;bottom:34px;justify-content:center;padding:15px 18px}
+/* mapa: velo más fuerte bajo los textos y hueco para el botón de WhatsApp */
+.portada #escala{height:260svh}
+.portada .velo{background:linear-gradient(0deg,rgba(11,10,20,.95) 0,rgba(11,10,20,.86) 26%,rgba(11,10,20,0) 52%),linear-gradient(180deg,rgba(11,10,20,.55) 0,transparent 22%)}
+.portada .esc-txt{max-width:calc(100% - 104px)}
+/* botella: se ve entera, y debajo solo el paso en el que va */
+.portada #botella{height:270svh}
+.portada #botella h2{top:92px;font-size:clamp(38px,11vw,64px);max-width:none;right:16px}
+.portada .pasos{right:88px;bottom:28px;max-width:none;margin-left:clamp(0px,2.6vw,40px)}
+.portada.animada .pasos li{grid-area:1/1;align-self:end;opacity:0}
+.portada.animada .pasos li.ahora{opacity:1}}
 /* los componentes compartidos (FAQ, pie) usan las clases de Tailwind: dentro de la portada, las fuentes del concepto */
 .portada .font-serif{font-family:var(--display)}
 .portada .font-sans{font-family:var(--texto)}

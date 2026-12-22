@@ -152,6 +152,9 @@ const Index = () => {
             Apunta desde el móvil lo que pasa en la viña y en la bodega, y{" "}
             <b>sabe cuánto te cuesta cada botella.</b>
           </p>
+          <a className="btn lleno hero-demo" href={waHref()} target="_blank" rel="noopener noreferrer">
+            Pide una demo de media hora
+          </a>
           <div className="hud bl"><div className="mono">Software para bodegas españolas</div></div>
           <div className="hud br">
             <div className="mono" id="hud-pista">Mueve el cursor · <b>baja</b></div>
@@ -370,27 +373,23 @@ const Index = () => {
         <section id="cifras" className="g" aria-label="Datuva en cifras">
           <div className="in">
             <div className="mono" style={{ color: "var(--oro)" }}>Datuva, en cuatro números</div>
-            <h2>Una sola app, del viñedo a la botella.</h2>
+            <h2>Una sola app para toda la bodega.</h2>
             <div className="cifras">
               <div className="cifra">
                 <div className="n"><span data-n="1">1</span><small>app</small></div>
                 <p>Campo, vendimia, bodega, laboratorio, embotellado, etiquetado, costes y fichajes, en el móvil y en el ordenador.</p>
-                <svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 L20,36 L40,30 L60,31 L80,24 L100,20 L120,17 L140,12 L160,10 L180,6 L200,4" /></svg>
               </div>
               <div className="cifra">
                 <div className="n"><span data-n="3">3</span><small>trámites</small></div>
                 <p>SILICIE, INFOVI y libros de la Junta de Castilla y León, preparados para que los presente tu bodega o tu gestoría.</p>
-                <svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 L66,30 L66,18 L133,18 L133,8 L200,8" /></svg>
               </div>
               <div className="cifra">
                 <div className="n"><span data-n="30">30</span><small>min</small></div>
                 <p>Media hora de demo: te lo enseñamos funcionando, sin compromiso.</p>
-                <svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,22 C25,6 50,38 75,22 C100,6 125,38 150,22 C175,6 200,22 200,22" /></svg>
               </div>
               <div className="cifra">
                 <div className="n"><span data-n="150">150</span><small>€/mes</small></div>
                 <p>Desde 150 €/mes + IVA.</p>
-                <svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,8 L200,8" /></svg>
               </div>
             </div>
           </div>
