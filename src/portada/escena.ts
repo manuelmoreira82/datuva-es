@@ -8,8 +8,8 @@
  *   · Contadores, trazos del río y paralaje de los móviles.
  *
  * Portado del concepto «Datuva Signature» con sus reducciones: en modo ligero
- * (táctil, < 860 px, ahorro de datos) sin Lenis, menos geometría, vidrio sin
- * transmisión, sin fondo animado y la mitad de fotogramas; con
+ * (táctil, < 860 px, ahorro de datos) sin Lenis, menos geometría, sin sombras
+ * proyectadas, sin fondo animado y la mitad de fotogramas; con
  * prefers-reduced-motion, sin Lenis ni animaciones de entrada; sin WebGL, los
  * respaldos en CSS (.no-webgl).
  *
@@ -17,10 +17,11 @@
  * las páginas legales).
  */
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { crearBotella } from "./botella";
+import { crearAmbiente, crearEstudio, crearRacimo } from "./racimo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,6 +50,15 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
   const ctx = gsap.context(() => {}, raiz);
   const tactil = matchMedia("(pointer: coarse)").matches;
   raiz.classList.add("animada");
+  // en el móvil solo se lee el paso actual («ahora»); en grande se van acumulando («on»)
+  const marcarPasos = (p: number) => {
+    const ult = Math.max(0, [0, 0.5, 0.74].filter((x) => p >= x).length - 1);
+    $$("#pasos li").forEach((li, i) => {
+      li.classList.toggle("on", i <= ult);
+      li.classList.toggle("ahora", i === ult);
+    });
+  };
+  marcarPasos(0);
 
   if (tactil) {
     const h = $("#hud-pista");
@@ -101,7 +111,7 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: !lite,
+      antialias: true,
       alpha: false,
       powerPreference: lite ? "low-power" : "high-performance",
     });
@@ -120,94 +130,41 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
 
   if (renderer) {
     const R = renderer;
-    R.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio, 2));
+    R.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.5 : 2));
     R.outputColorSpace = THREE.SRGBColorSpace;
     R.toneMapping = THREE.ACESFilmicToneMapping;
     R.toneMappingExposure = 1.05;
     R.localClippingEnabled = true;
     R.setClearColor(NEGRO, 1);
-    const pmrem = new THREE.PMREMGenerator(R);
-    const entorno = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    R.shadowMap.enabled = !lite;
+    R.shadowMap.type = THREE.PCFSoftShadowMap;
+    const estudio = crearEstudio(R);
 
     /* ===== 1 · el racimo ===== */
     const hero = new THREE.Scene();
-    hero.environment = entorno;
+    hero.environment = estudio.texture;
     const camHero = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
     camHero.position.set(0, 0, 9);
-    const racimo = new THREE.Group();
+    const { grupo: racimo, mover: moverRacimo, soltar: soltarRacimo } = crearRacimo({ lite });
     hero.add(racimo);
+    const ambiente = crearAmbiente({ lite });
+    hero.add(ambiente.grupo);
 
-    const uva = new THREE.MeshPhysicalMaterial({
-      color: 0x2a0a14, roughness: 0.38, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.35,
-      sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0x8f97a8), envMapIntensity: 1.1,
-    });
-    const bayas: number[][] = [];
-    let semillaR = 11;
-    const azar = () => (semillaR = (semillaR * 9301 + 49297) % 233280) / 233280;
-    const filas = lite ? 11 : 16;
-    for (let f = 0; f < filas; f++) {
-      const t = f / (filas - 1);
-      const y = 1.5 - t * 3.3 + (azar() - 0.5) * 0.08;
-      const Rr = (1.0 * Math.sin(Math.PI * (0.15 + 0.75 * (1 - t))) * (1 - t * 0.6) + 0.1) * (0.9 + azar() * 0.2);
-      const n = Math.max(2, Math.round(Rr * 8 + azar() * 2));
-      const giro = azar() * 6.28;
-      for (let k = 0; k < n; k++) {
-        const a = (k / n) * Math.PI * 2 + giro + (azar() - 0.5) * 0.6;
-        const rr = Rr * (0.6 + azar() * 0.45);
-        bayas.push([Math.cos(a) * rr + (azar() - 0.5) * 0.1, y + (azar() - 0.5) * 0.24, Math.sin(a) * rr, 0.22 + azar() * 0.07]);
-      }
-      if (Rr > 0.45 && azar() > 0.3) bayas.push([(azar() - 0.5) * 0.2, y, (azar() - 0.5) * 0.2, 0.25]);
+    const clave = new THREE.DirectionalLight(0xffe9cc, 3.4);
+    clave.position.set(4, 5.5, 5);
+    if (!lite) {
+      clave.castShadow = true;
+      clave.shadow.mapSize.set(2048, 2048);
+      Object.assign(clave.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 16 });
+      clave.shadow.bias = -0.0006;
+      clave.shadow.normalBias = 0.02;
+      clave.shadow.radius = 5;
     }
-    const geoBaya = lite ? new THREE.SphereGeometry(1, 18, 12) : new THREE.SphereGeometry(1, 40, 28);
-    const inst = new THREE.InstancedMesh(geoBaya, uva, bayas.length);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
-    bayas.forEach((b, i) => {
-      p3.set(b[0], b[1], b[2]);
-      s3.set(b[3], b[3] * 1.08, b[3]);
-      q.setFromEuler(new THREE.Euler(azar() * 6.28, azar() * 6.28, 0));
-      m4.compose(p3, q, s3);
-      inst.setMatrixAt(i, m4);
-    });
-    racimo.add(inst);
-
-    const madera = new THREE.MeshStandardMaterial({ color: 0x5a4126, roughness: 0.85 });
-    const raspon = new THREE.Mesh(
-      new THREE.TubeGeometry(
-        new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 1.4, 0), new THREE.Vector3(0.05, 1.9, 0.05),
-          new THREE.Vector3(0.25, 2.3, -0.05), new THREE.Vector3(0.6, 2.55, 0),
-        ]),
-        40, 0.045, 8,
-      ),
-      madera,
-    );
-    racimo.add(raspon);
-
-    // hoja de vid: cinco lóbulos
-    const hojaShape = new THREE.Shape();
-    const lob = [[0, 1], [0.62, 0.78], [0.95, 0.22], [0.5, -0.25], [0, -0.05], [-0.5, -0.25], [-0.95, 0.22], [-0.62, 0.78]];
-    hojaShape.moveTo(0, -0.42);
-    lob.forEach(([x, y], i) => {
-      const prev = i === 0 ? [0, -0.42] : lob[i - 1];
-      hojaShape.quadraticCurveTo((prev[0] + x) * 0.5 + x * 0.25, (prev[1] + y) * 0.5 + y * 0.25, x, y);
-    });
-    hojaShape.quadraticCurveTo(0.2, -0.3, 0, -0.42);
-    const hoja = new THREE.Mesh(
-      new THREE.ShapeGeometry(hojaShape, 24),
-      new THREE.MeshPhysicalMaterial({ color: 0x2f3b1a, roughness: 0.7, sheen: 0.25, sheenColor: new THREE.Color(0xc9a227), side: THREE.DoubleSide }),
-    );
-    hoja.scale.setScalar(1.25);
-    hoja.position.set(-0.75, 1.85, -0.9);
-    hoja.rotation.set(-0.15, 0.35, 0.55);
-    racimo.add(hoja);
-
-    const clave = new THREE.DirectionalLight(0xffe2b8, 2.2);
-    clave.position.set(3, 4, 5);
-    hero.add(clave);
-    const contra = new THREE.DirectionalLight(ORO, 3.0);
-    contra.position.set(-4, 1.5, -3);
+    hero.add(clave, clave.target);
+    const contra = new THREE.DirectionalLight(0xffb545, 4.2);
+    contra.position.set(-5, 2, -4);
     hero.add(contra);
-    hero.add(new THREE.AmbientLight(0xffffff, 0.15));
+    hero.add(new THREE.AmbientLight(0xbfc6ff, 0.12));
     racimo.position.set(1.15, -0.1, 0);
 
     // muelle: tensión 170, fricción 26
@@ -349,124 +306,8 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
     zoom.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matZoom));
 
     /* ===== 3 · la botella ===== */
-    const bot = new THREE.Scene();
-    bot.environment = entorno;
     const camBot = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    const perfil = [[0, 0], [0.33, 0], [0.37, 0.03], [0.375, 0.12], [0.375, 1.55], [0.368, 1.63], [0.34, 1.76], [0.27, 1.9], [0.19, 2.0], [0.146, 2.08],
-      [0.136, 2.18], [0.133, 2.62], [0.145, 2.64], [0.145, 2.73], [0.126, 2.75]];
-    const v2 = (a: number[][]) => a.map(([x, y]) => new THREE.Vector2(x, y));
-    // en modo ligero, vidrio sin transmisión (evita una pasada de render extra en móviles modestos)
-    const vidrio = lite
-      ? new THREE.MeshPhysicalMaterial({ color: 0x6f8f72, metalness: 0, roughness: 0.08, clearcoat: 1, envMapIntensity: 1.2,
-          transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide })
-      : new THREE.MeshPhysicalMaterial({
-          color: 0xd6e4d2, metalness: 0, roughness: 0.04, transmission: 1, thickness: 0.3, ior: 1.5,
-          attenuationColor: new THREE.Color(0x5f8a62), attenuationDistance: 2.6, envMapIntensity: 1.2, side: THREE.DoubleSide,
-          transparent: true,
-        });
-    const botella = new THREE.Group();
-    bot.add(botella);
-    botella.add(new THREE.Mesh(new THREE.LatheGeometry(v2(perfil), 96), vidrio));
-
-    const nivelVino = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.02);
-    const perfilVino = perfil.slice(0, 13).map(([x, y]) => [Math.max(0, x * 0.93 - 0.008), Math.min(y, 2.55)]);
-    const vinoMat = new THREE.MeshPhysicalMaterial({ color: 0x4a0f1c, roughness: 0.15, clearcoat: 1, clippingPlanes: [nivelVino], side: THREE.DoubleSide });
-    botella.add(new THREE.Mesh(new THREE.LatheGeometry(v2(perfilVino), 96), vinoMat));
-    const superficie = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshPhysicalMaterial({ color: 0x6d1a2c, roughness: 0.1, clearcoat: 1 }));
-    superficie.rotation.x = -Math.PI / 2;
-    botella.add(superficie);
-    const radioEn = (y: number) => {
-      for (let i = 1; i < perfilVino.length; i++) {
-        const [x0, y0] = perfilVino[i - 1], [x1, y1] = perfilVino[i];
-        if (y <= y1) return x0 + (x1 - x0) * ((y - y0) / Math.max(1e-4, y1 - y0));
-      }
-      return perfilVino[perfilVino.length - 1][0];
-    };
-
-    // etiqueta pintada en un canvas
-    const lienzo = document.createElement("canvas");
-    lienzo.width = 1024;
-    lienzo.height = 512;
-    const g = lienzo.getContext("2d")!;
-    const logoImg = new Image();
-    const texEtiqueta = new THREE.CanvasTexture(lienzo);
-    texEtiqueta.colorSpace = THREE.SRGBColorSpace;
-    texEtiqueta.anisotropy = 8;
-    const pintarEtiqueta = () => {
-      g.fillStyle = "#F5F0E8";
-      g.fillRect(0, 0, 1024, 512);
-      g.fillStyle = "#C9A227";
-      g.fillRect(0, 34, 1024, 3);
-      g.fillRect(0, 475, 1024, 3);
-      g.textAlign = "center";
-      // franja oscura con el logo (el lockup tiene el fondo recortado y en crema perdería sus sombras)
-      g.fillStyle = "#0B0A14";
-      g.fillRect(0, 52, 1024, 176);
-      if (logoImg.complete && logoImg.naturalWidth) {
-        const h = 150, w = h * (logoImg.naturalWidth / logoImg.naturalHeight);
-        g.drawImage(logoImg, 512 - w / 2, 65, w, h);
-      } else {
-        g.fillStyle = "#C9A227";
-        g.font = '500 92px "Playfair Display", Georgia, serif';
-        g.fillText("DATUVA", 512, 172);
-      }
-      g.font = 'italic 400 46px "Playfair Display", Georgia, serif';
-      g.fillStyle = "#7C2D3E";
-      g.fillText("Vino tinto · Añada 2026", 512, 290);
-      g.font = '500 24px "DM Mono", ui-monospace, monospace';
-      g.fillStyle = "#0B0A14";
-      g.fillText("LOTE L2026E1", 512, 350);
-      g.fillStyle = "#6b665e";
-      g.fillText("ETIQUETA DE EJEMPLO", 512, 392);
-      texEtiqueta.needsUpdate = true;
-    };
-    logoImg.onload = () => pintarEtiqueta();
-    logoImg.src = logo;
-    const etiqueta = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.381, 0.381, 0.66, 96, 1, true, -Math.PI * 0.58, Math.PI * 1.16),
-      new THREE.MeshStandardMaterial({ map: texEtiqueta, roughness: 0.75, transparent: true, opacity: 0 }),
-    );
-    etiqueta.position.y = 0.8;
-    etiqueta.rotation.y = 0.5;
-    botella.add(etiqueta);
-    pintarEtiqueta();
-    if (document.fonts) document.fonts.ready.then(pintarEtiqueta);
-
-    const capsula = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.152, 0.152, 0.26, 48),
-      new THREE.MeshPhysicalMaterial({ color: VINO, roughness: 0.35, metalness: 0.4, clearcoat: 0.6 }),
-    );
-    botella.add(capsula);
-
-    // sombra de contacto
-    const sombraTex = (() => {
-      const c = document.createElement("canvas");
-      c.width = c.height = 128;
-      const x = c.getContext("2d")!;
-      const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-      gr.addColorStop(0, "rgba(0,0,0,.75)");
-      gr.addColorStop(1, "rgba(0,0,0,0)");
-      x.fillStyle = gr;
-      x.fillRect(0, 0, 128, 128);
-      return new THREE.CanvasTexture(c);
-    })();
-    const sombra = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false }));
-    sombra.rotation.x = -Math.PI / 2;
-    sombra.position.y = 0.002;
-    botella.add(sombra);
-    const reflejoMat = new THREE.MeshBasicMaterial({ color: VINO, transparent: true, opacity: 0, depthWrite: false, map: sombraTex });
-    const reflejo = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), reflejoMat);
-    reflejo.rotation.x = -Math.PI / 2;
-    reflejo.position.y = 0.001;
-    bot.add(reflejo);
-
-    const k2 = new THREE.SpotLight(0xffe6c4, 26, 14, 0.45, 0.6);
-    k2.position.set(2.5, 5, 3);
-    k2.target.position.set(0, 1, 0);
-    bot.add(k2, k2.target);
-    const r2 = new THREE.DirectionalLight(ORO, 2.4);
-    r2.position.set(-3, 2, -2.5);
-    bot.add(r2);
+    const { esc: bot, mover: moverBotella, soltar: soltarBotella } = crearBotella({ lite, logo, renderer: R });
 
     /* ===== estado de scroll ===== */
     const est = { bot: 0 };
@@ -479,8 +320,6 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
       const r = el.getBoundingClientRect();
       return r.bottom > 0 && r.top < innerHeight;
     };
-    const pasosEl = $$("#pasos li");
-    const expoOut = gsap.parseEase("expo.out");
 
     const tam = () => {
       const w = innerWidth, h = innerHeight;
@@ -489,9 +328,9 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
       camHero.updateProjectionMatrix();
       camBot.updateProjectionMatrix();
       uZoom.uRes.value.set(w, h);
-      racimo.position.x = w < 860 ? 0.35 : 1.55;
-      racimo.position.y = w < 860 ? 0.55 : -0.05;
-      racimo.scale.setScalar(w < 860 ? 0.6 : 1);
+      racimo.position.x = w < 860 ? 0.42 : 1.78;
+      racimo.position.y = w < 860 ? 0.42 : -0.12;
+      racimo.scale.setScalar(w < 860 ? 0.54 : 0.9);
     };
     escuchar(window, "resize", tam);
     tam();
@@ -522,11 +361,13 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
         muelle.vy += (k * (muelle.ty - muelle.y) - c * muelle.vy) * dt;
         muelle.x += muelle.vx * dt;
         muelle.y += muelle.vy * dt;
-        racimo.rotation.y = muelle.x * 1.2 + t * (reduce ? 0 : 0.08);
+        racimo.rotation.y = muelle.x * 1.1 + (reduce ? 0 : Math.sin(t * 0.16) * 0.35);
         racimo.rotation.x = muelle.y * 0.6;
         racimo.rotation.z = -muelle.x * 0.15 + Math.sin(t * 0.9) * 0.02;
         const salida = Math.max(0, -secc.hero.getBoundingClientRect().top / innerHeight);
         camHero.position.z = 9 - salida * 4;
+        moverRacimo(reduce ? 0 : t);
+        ambiente.mover(reduce ? 0 : t, R.getPixelRatio());
         canvas.style.opacity = "1";
         R.render(hero, camHero);
       } else if (modo === "zoom") {
@@ -538,29 +379,17 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
         uZoom.uLog.value = 1.35 + Math.sin(t * 0.05) * 0.05;
         uZoom.uVino.value = 0;
         uZoom.uFondo.value = 1;
-        canvas.style.opacity = "1";
+        canvas.style.opacity = "0.55";
         R.render(zoom, camOrto);
       } else if (modo === "botella") {
         const p = est.bot;
-        const llenado = gsap.utils.clamp(0, 1, p / 0.55);
-        const nivel = 0.05 + llenado * 2.0;
-        nivelVino.constant = nivel;
-        superficie.position.y = nivel;
-        superficie.scale.setScalar(Math.max(0.001, radioEn(nivel)));
-        superficie.visible = llenado > 0.01;
-        const et = gsap.utils.clamp(0, 1, (p - 0.5) / 0.22);
-        (etiqueta.material as THREE.MeshStandardMaterial).opacity = et;
-        etiqueta.position.y = 0.8 + (1 - et) * 0.12;
-        const cap = gsap.utils.clamp(0, 1, (p - 0.72) / 0.18);
-        capsula.position.y = 2.66 + (1 - expoOut(cap)) * 1.6;
-        capsula.visible = cap > 0;
-        reflejoMat.opacity = 0.25 * llenado;
         const ang = -0.9 + p * 1.5 + (reduce ? 0 : Math.sin(t * 0.3) * 0.03);
         const mov = innerWidth < 860;
-        const dist = (mov ? 9.4 : 7.6) - p * 1.2;
+        const dist = mov ? 10.6 - p * 0.5 : 7.6 - p * 1.2;
         camBot.position.set(Math.sin(ang) * dist, 1.6 + p * 0.3, Math.cos(ang) * dist);
-        camBot.lookAt(mov ? 0 : -0.75, mov ? 1.0 : 1.4, 0);
-        pasosEl.forEach((li, i) => li.classList.toggle("on", p >= [0, 0.45, 0.7][i]));
+        camBot.lookAt(mov ? 0 : -0.75, mov ? 1.5 : 1.4, 0);
+        moverBotella(p, reduce ? 0 : t, camBot);
+        marcarPasos(p);
         canvas.style.opacity = "1";
         R.render(bot, camBot);
       } else {
@@ -581,19 +410,17 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
           else mat?.dispose();
         }),
       );
-      texEtiqueta.dispose();
-      sombraTex.dispose();
-      entorno.dispose();
-      pmrem.dispose();
+      soltarBotella();
+      soltarRacimo();
+      estudio.dispose();
       R.dispose();
     });
   } else {
     // sin WebGL los pasos de la botella siguen al scroll igualmente
-    const pasosEl = $$("#pasos li");
     ctx.add(() => {
       ScrollTrigger.create({
         trigger: $("#botella"), start: "top top", end: "bottom bottom",
-        onUpdate: (s) => pasosEl.forEach((li, i) => li.classList.toggle("on", s.progress >= [0, 0.45, 0.7][i])),
+        onUpdate: (s) => marcarPasos(s.progress),
       });
     });
   }
@@ -697,12 +524,9 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
       scrollTrigger: { trigger: "#traza .recorrido", start: "top 80%", once: true },
     });
 
-    /* cifras y gráficos */
+    /* cifras */
     $$(".cifra").forEach((c) => {
       const span = c.querySelector("[data-n]") as HTMLElement, fin = +span.dataset.n!;
-      const path = c.querySelector("path") as SVGPathElement;
-      const len = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
       ScrollTrigger.create({
         trigger: c, start: "top 85%", once: true,
         onEnter: () => {
@@ -710,7 +534,6 @@ export function iniciarPortada(raiz: HTMLElement, { lite, reduce, logo, base }: 
             v: fin, duration: 1.6, ease: "power3.out",
             onUpdate() { span.textContent = String(Math.round(this.targets()[0].v)); },
           });
-          gsap.to(path, { strokeDashoffset: 0, duration: 1.8, ease: "power2.inOut" });
         },
       });
     });
