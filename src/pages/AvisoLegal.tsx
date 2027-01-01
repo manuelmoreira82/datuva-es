@@ -27,8 +27,9 @@ const AvisoLegal = () => {
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">1. Datos identificativos del titular</h2>
             <div className="bg-muted/50 p-5 rounded-lg space-y-2">
-              <p className="text-foreground/80"><strong>Titular:</strong> Manuel Moreira</p>
+              <p className="text-foreground/80"><strong>Titular:</strong> Manuel Moreira García</p>
               <p className="text-foreground/80"><strong>Nombre comercial:</strong> Datuva</p>
+              <p className="text-foreground/80"><strong>NIF:</strong> 71515591-N</p>
               <p className="text-foreground/80"><strong>Domicilio:</strong> C/ Yedra 3, 24500 Villafranca del Bierzo, León, España</p>
               <p className="text-foreground/80"><strong>Correo electrónico:</strong> manuelmoreira@datuva.es</p>
               <p className="text-foreground/80"><strong>Teléfono:</strong> 627 130 891</p>

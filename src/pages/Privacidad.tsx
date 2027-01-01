@@ -23,7 +23,7 @@ const Privacidad = () => {
             Política de Privacidad
           </h1>
           <p className="text-muted-foreground mb-8">
-            Última actualización: Septiembre 2026
+            Última actualización: Enero 2027
           </p>
 
           <section className="mb-8">
@@ -150,7 +150,19 @@ const Privacidad = () => {
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">9. Transferencias Internacionales</h2>
             <p className="text-foreground/80 leading-relaxed">
-              Los datos se alojan en servidores ubicados en la Unión Europea. La única excepción es el canal de contacto por WhatsApp descrito en el apartado 3.3, que puede implicar un tratamiento fuera de la UE por parte del grupo Meta bajo el marco de adecuación aplicable. Cualquier otra transferencia internacional que fuera necesaria se realizaría únicamente a países con decisión de adecuación o con las garantías apropiadas según el RGPD.
+              La base de datos y los archivos de la aplicación se guardan en servidores de la Unión Europea. Para prestar el servicio también usamos proveedores que pueden tratar datos fuera de ella, sobre todo en Estados Unidos:
+            </p>
+            <ul className="list-disc pl-6 text-foreground/80 space-y-2 my-4">
+              <li><strong>GitHub:</strong> alojamiento de esta web.</li>
+              <li><strong>Cloudflare:</strong> alojamiento de la aplicación y protección contra robots.</li>
+              <li><strong>Resend:</strong> envío de los correos de la aplicación.</li>
+              <li><strong>Mapbox y OpenStreetMap:</strong> mapas y direcciones.</li>
+              <li><strong>Google:</strong> tipos de letra de la aplicación.</li>
+              <li><strong>Anthropic:</strong> lectura de documentos con inteligencia artificial, solo cuando un administrador de la bodega usa esa función.</li>
+              <li><strong>WhatsApp (Meta):</strong> solo si nos escribes por ese canal, como se explica en el apartado 3.3.</li>
+            </ul>
+            <p className="text-foreground/80 leading-relaxed">
+              Estas transferencias deben apoyarse en una decisión de adecuación de la Comisión Europea o en las garantías apropiadas que exige el RGPD, como las cláusulas contractuales tipo. Puedes pedirnos más información en manuelmoreira@datuva.es.
             </p>
           </section>
 

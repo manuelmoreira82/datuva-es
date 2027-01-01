@@ -1,6 +1,14 @@
 # Pendientes — datuva.es
 
-Última actualización: 4 de noviembre de 2026.
+Última actualización: 1 de enero de 2027.
+
+---
+
+## 0. Textos legales — EN REVISIÓN (1-ene-2027)
+
+Corregidos dos datos: NIF en el aviso legal y proveedores fuera de la UE en la privacidad (antes decía que solo WhatsApp).
+El resto (condiciones, baja, renovación, privacidad única con la app) está en `bodega-djp/docs/legal/`, pendiente del
+abogado. No publicarlo antes. Si se añade o quita un proveedor, actualizar la lista de `src/pages/Privacidad.tsx`.
 
 ---
 
